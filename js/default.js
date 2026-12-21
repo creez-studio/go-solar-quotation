@@ -1,5 +1,5 @@
 /* The starting content of a new quotation. T(english, arabic) is a two-language field. */
-const T = (en, ar) => ({ en, ar, m: false });
+const T = (en, ar) => ({ en, ar, m: false, src: "", p: "" });
 const DEFAULT = () => ({
   co: { phone: "+966 5X XXX XXXX", phone2: "+966 5X XXX XXXX", mail: "info@yourdomain.com", city: T("Riyadh, Saudi Arabia", "الرياض، المملكة العربية السعودية"),
     vat: "3XXXXXXXXXXXXX3", cr: "XXXXXXXXXX", bank: T("Bank Name", "اسم البنك"), acc: T("Go Solar", "جو سولار"), iban: "SAXX XXXX XXXX XXXX XXXX XXXX" },

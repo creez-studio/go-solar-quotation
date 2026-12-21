@@ -4,7 +4,9 @@ Fill in a form, see the quotation change as you type, and export it as an A4 PDF
 
 ## Open it
 
-Open `index.html` in Google Chrome. Nothing needs to be installed. An internet connection is needed for the fonts and for auto translation.
+Online: https://creez-studio.github.io/go-solar-quotation/
+
+Or open `index.html` in Google Chrome. Nothing needs to be installed. An internet connection is needed for the fonts and for auto translation.
 
 ## Use it
 
@@ -19,7 +21,7 @@ Quotations are saved only in the browser you use. Press **Save file** to keep a 
 
 ## Translation and privacy
 
-Common solar words use a built-in list. Other text in two-language fields, including customer names, is sent to the free MyMemory service (or translated on the device when Chrome supports it). It has a daily limit. Always check the Arabic before sending a quotation.
+Common solar words use a built-in list. Other text in two-language fields, including customer names, is sent to the free MyMemory service. Finished translations are remembered in the browser. It has a daily limit. Always check the Arabic before sending a quotation.
 
 ## Files
 

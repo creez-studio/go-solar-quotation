@@ -1,5 +1,5 @@
 :root { --y: #F5C60F; --k: #2B2F38; --gt: #80592A; --p: #FBF7EC; --l: #DDD8CB; --m: #5b606b }
-html, body { height: 100%; margin: 0 }
+html, body { height: 100%; margin: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 body { font: 400 14px/1.45 "IBM Plex Sans Arabic", system-ui, sans-serif; color: var(--k); background: #E9E6DF; display: flex; flex-direction: column }
 button, input, select, textarea { font: inherit; color: inherit }
 #bar { display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: #fff; border-bottom: 3px solid var(--y); flex-wrap: wrap; & img { height: 30px; margin-right: 10px } }
@@ -31,10 +31,19 @@ input[type=checkbox] { accent-color: var(--gt); width: 16px; height: 16px; margi
 #measure { position: absolute; left: -10000px; top: 0; width: 210mm; visibility: hidden }
 #tabs { display: none } .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
 dialog { border: 0; border-radius: 10px; padding: 22px; max-width: 360px; & div { display: flex; gap: 8px; justify-content: flex-end } &::backdrop { background: #2b2f3880 } & p { margin: 0 0 18px } }
+#acts { display: flex; gap: 8px } #more { display: none }
+@media (max-width: 1100px) and (min-width: 901px) { #saved { display: none } #pdf { margin-left: auto } }
 @media (max-width: 900px) {
-  #tabs { display: flex; gap: 8px; padding: 8px 14px; background: #fff; & button { flex: 1 } & [aria-pressed=true] { background: var(--k); color: #fff } }
-  #app { display: block; overflow: hidden } #form, #view { height: 100%; box-sizing: border-box } #bar { padding: 8px 14px; & img { height: 24px } } .pick select { max-width: 170px }
-  body:not(.v) #view { display: none } body.v #form { display: none } #view { padding: 12px }
+  body { height: 100dvh }
+  #bar { display: grid; grid-template-columns: 1fr auto auto; gap: 10px 8px; padding: 10px 16px; position: relative; z-index: 2; & img { height: 26px; margin: 0; grid-column: 1 / 3; align-self: center; justify-self: start } }
+  #pdf { grid-row: 1; grid-column: 3 } .pick { grid-row: 2; grid-column: 1 / 3; min-width: 0; & select { width: 100%; max-width: none } } #more { display: block; grid-row: 2; grid-column: 3 }
+  #acts { display: none; position: absolute; right: 16px; top: calc(100% + 4px); width: 190px; flex-direction: column; gap: 0; background: #fff; border-radius: 10px; box-shadow: 0 8px 30px #2b2f3840; overflow: hidden; &.on { display: flex } & button { border: 0; border-radius: 0; text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--l); &:last-child { border: 0 } } }
+  #saved { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  button, select, summary { min-height: 44px } .row .top button, .st button { min-height: 36px; padding: 4px 12px }
+  select, #form :is(input, textarea) { font-size: 16px } input[type=checkbox] { width: 20px; height: 20px }
+  #tabs { display: flex; gap: 0; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--l); & button { flex: 1; border: 0; border-radius: 0; border-bottom: 3px solid transparent; color: var(--m) } & [aria-pressed=true] { border-color: var(--k); color: var(--k); font-weight: 600 } }
+  #app { display: block; overflow: hidden } #form, #view { height: 100%; box-sizing: border-box } #form { padding: 0 16px calc(60px + env(safe-area-inset-bottom)); border: 0 }
+  body:not(.v) #view { display: none } body.v #form { display: none } #view { padding: 12px 12px calc(40px + env(safe-area-inset-bottom)) } #pages .page { cursor: default }
 }
 @media print {
   html, body { height: auto; background: #fff; display: block } #bar, #tabs, #form, #count, #measure, dialog { display: none !important }
