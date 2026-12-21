@@ -13,7 +13,7 @@ const Layout = (() => {
   let root, pages;
   const fits = p => { const m = p.main, k = m.lastElementChild; return !k || k.getBoundingClientRect().bottom <= m.getBoundingClientRect().bottom + .5; };
   function newPage(sec, cont) {
-    const d = sec.d, e = el(`<section class="page" data-sec="${sec.id}"><div class="hd"><img src="img/logo.svg" alt="Go Solar"><span>Quotation ${esc(d.q.no)}</span></div>
+    const d = sec.d, e = el(`<section class="page" data-sec="${sec.id}"><div class="hd"><img src="img/logo.svg" alt="Go Solar"><div class="ref">${d.co.cr ? `<b>CR no. ${esc(d.co.cr)}</b>` : ""}<span>Quotation ${esc(d.q.no)}</span></div></div>
       <div class="ttl"><h2>${esc(sec.t.en)}${cont ? ' <small>continued</small>' : ""}</h2><h2 class="ar" dir="rtl">${esc(sec.t.ar)}${cont ? " <small>تابع</small>" : ""}</h2></div><div class="main"></div>
       <div class="ft"><span>${esc(d.co.phone)}</span><span>${esc(d.co.mail)}</span><span>${esc(d.co.city.en)}</span><b></b></div></section>`);
     e.main = e.querySelector(".main"); root.append(e); pages.push(e); return e;
@@ -57,14 +57,14 @@ const Layout = (() => {
 
   function cover(d) {
     const rows = [{ a: "Prepared for", b: d.q.client.en }, { a: "Date", b: date(d.q.date) }, { a: "Quotation no.", b: d.q.no }, ...d.cover].filter(r => r.a || r.b);
-    const e = el(`<section class="page cover" data-sec="cover"><img class="clogo" src="img/logo.svg" alt="Go Solar"><div class="contact"><small>Contact us</small><b>${esc(d.co.phone)}</b><b>${esc(d.co.phone2)}</b><span>${esc(d.co.mail)}</span></div>
+    const e = el(`<section class="page cover" data-sec="cover"><div class="brand"><img src="img/logo.svg" alt="Go Solar"><p><b>${esc(d.co.name.en)}</b><span class="ar" dir="rtl">${esc(d.co.name.ar)}</span></p>${d.co.cr ? `<p>CR no. <b>${esc(d.co.cr)}</b></p>` : ""}</div><div class="contact"><small>Contact us</small><b>${esc(d.co.phone)}</b><b>${esc(d.co.phone2)}</b><span>${esc(d.co.mail)}</span><span>${esc(d.co.addr)}</span></div>
       <svg class="hero" viewBox="2047 172 969 621"><defs><clipPath id="lf"><path d="${LEAF}"/></clipPath></defs><image href="${src(d.img.cover)}" x="2210" y="120" width="830" height="553" preserveAspectRatio="xMidYMid slice" clip-path="url(#lf)"/><path d="${WING}" fill="#F5C60F"/></svg>
       <div class="ct"><p class="ar" dir="rtl">${esc(d.q.head.ar)}</p><h1>${esc(d.q.head.en)}</h1><p class="sb">${esc(d.q.sub)}</p></div>
       <div class="band"><dl style="grid-template-rows:repeat(${Math.ceil(rows.length / 2)},auto)">${rows.map(r => `<div><dt>${esc(r.a)}</dt><dd>${esc(r.b)}</dd></div>`).join("")}</dl></div></section>`);
     root.append(e); pages.push(e);
-    const shrink = (n, ok) => { let z = 1; while (!ok() && z > .3) n.style.zoom = (z -= .03); };
-    const ct = e.querySelector(".ct"), band = e.querySelector(".band"), dl = e.querySelector("dl"), con = e.querySelector(".contact");
-    shrink(ct, () => ct.getBoundingClientRect().height <= 278 && ct.scrollWidth <= ct.clientWidth + 1); shrink(dl, () => dl.getBoundingClientRect().height <= band.clientHeight - 88); shrink(con, () => con.getBoundingClientRect().height <= 100);
+    const shrink = (n, ok) => { let z = 1; while (!ok() && z > .3) n.style.zoom = (z -= .03), n.style.setProperty("--z", z); };
+    const ct = e.querySelector(".ct"), band = e.querySelector(".band"), dl = e.querySelector("dl"), con = e.querySelector(".contact"), br = e.querySelector(".brand");
+    shrink(ct, () => ct.getBoundingClientRect().height <= 278 && ct.scrollWidth <= ct.clientWidth + 1); shrink(dl, () => dl.getBoundingClientRect().height <= band.clientHeight - 88); shrink(con, () => con.getBoundingClientRect().height <= 100); shrink(br, () => br.getBoundingClientRect().height <= 112);
   }
   const icon = (x, y, t, s, a) => `<g transform="translate(${x} ${y})"><g fill="none" stroke="#2B2F38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${a}</g><text y="72" class="t">${t}</text><text y="93" class="s">${s}</text></g>`;
   const diagram = () => el(`<svg class="dia" viewBox="0 0 900 455"><defs><marker id="mk" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs><rect x="362" y="140" width="176" height="180" rx="14" fill="#F5C60F"/>
@@ -86,7 +86,7 @@ const Layout = (() => {
       el(`<div class="sum"><div class="words"><small>Amount in words</small><p>${Words.en(t.net)}</p><p class="ar" dir="rtl">${Words.ar(t.net)}</p></div><table><tbody><tr>${bi("Total", "الإجمالي")}<td>${money(t.sub)}</td></tr><tr>${bi("Discount", "الخصم")}<td>${money(t.disc)}</td></tr><tr>${bi(`VAT ${+d.price.vat || 0}%`, "القيمة المضافة")}<td>${money(t.vat)}</td></tr><tr class="net">${bi("Net (SAR)", "الصافي")}<td>${money(t.net)}</td></tr></tbody></table></div>`)]; },
     pay: d => { const n = totals(d).net; let used = 0; const L = d.pay.stages.length, full = d.pay.stages.reduce((s, x) => s + (+x.p || 0), 0) === 100; return [h("Payment schedule"), grid("time pay", d.pay.stages.map((x, i) => { const v = full && i === L - 1 ? cents(n - used) : cents(n * (+x.p || 0) / 100); used = cents(used + v); return `<div><b>${+x.p || 0}%</b><h4>${esc(x.a)}</h4><p>SAR ${money(v)}</p></div>`; })), el(`<div class="wide grow" data-min="38" data-max="72"><img src="${src(d.img.pay)}" alt=""></div>`), h("Service plan"), pairs(d.pay.plan, "modes"), h("Looking after your panels"), li(d.pay.care)]; },
     war: d => [pairs(d.war.rows, "modes war"), h("Terms"), li(`This quotation is valid for ${d.q.valid} days from its date.\n${d.war.terms}`), el(`<div class="bank"><h3>Bank details <span class="ar" dir="rtl">البيانات البنكية</span></h3><dl><div><dt>Bank</dt><dd>${esc(d.co.bank.en)} <span class="ar" dir="rtl">${esc(d.co.bank.ar)}</span></dd></div><div><dt>Account name</dt><dd>${esc(d.co.acc.en)} <span class="ar" dir="rtl">${esc(d.co.acc.ar)}</span></dd></div><div><dt>IBAN</dt><dd>${esc(d.co.iban)}</dd></div><div><dt>CR no.</dt><dd>${esc(d.co.cr)}</dd></div></dl></div>`),
-      el(`<div class="accept"><h3 class="h">Acceptance</h3><p>By signing below, both parties agree to the scope, price and terms in this quotation.</p><div class="sign"><div><h4>For the customer</h4><p>Name</p><p>Signature</p><p>Date</p></div><div><h4>For Go Solar</h4><p>Name</p><p>Signature and stamp</p><p>Date</p></div></div></div>`)]
+      el(`<div class="accept"><h3 class="h">Acceptance</h3><p>By signing below, both parties agree to the scope, price and terms in this quotation.</p><div class="sign"><div><h4>For the customer</h4><p>Name</p><p>Signature</p><p>Date</p></div><div><h4>For ${esc(d.co.name.en || "Go Solar")}</h4><p>Name</p><p>Signature and stamp</p><p>Date</p></div></div></div>`)]
   };
   const hasContent = b => b.matches("table") ? b.tBodies[0].children.length > 0 : b.hasAttribute("data-split") ? b.children.length > 0 : b.matches("p") ? b.textContent.trim() : true;
   function render(d, measure) {

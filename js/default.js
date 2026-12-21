@@ -1,8 +1,8 @@
 /* The starting content of a new quotation. T(english, arabic) is a two-language field. */
 const T = (en, ar) => ({ en, ar, m: false, src: "", p: "" });
 const DEFAULT = () => ({
-  co: { phone: "+966 5X XXX XXXX", phone2: "+966 5X XXX XXXX", mail: "info@yourdomain.com", city: T("Riyadh, Saudi Arabia", "الرياض، المملكة العربية السعودية"),
-    vat: "3XXXXXXXXXXXXX3", cr: "XXXXXXXXXX", bank: T("Bank Name", "اسم البنك"), acc: T("Go Solar", "جو سولار"), iban: "SAXX XXXX XXXX XXXX XXXX XXXX" },
+  co: { name: T("Go Solar Establishment", "مؤسسة جو سولار"), addr: "", phone: "+966 5X XXX XXXX", phone2: "+966 5X XXX XXXX", mail: "gosolarest@gmail.com", city: T("Riyadh, Saudi Arabia", "الرياض، المملكة العربية السعودية"),
+    vat: "3XXXXXXXXXXXXX3", cr: "7055261767", bank: T("Bank Name", "اسم البنك"), acc: T("Go Solar", "جو سولار"), iban: "SAXX XXXX XXXX XXXX XXXX XXXX" },
   q: { no: "GS-2026-001", date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), valid: 15, client: T("Client Name", "اسم العميل"), clientVat: "",
     head: T("Project Proposal", "عرض مشروع"), sub: "130 kW hybrid solar system with battery backup" },
   cover: [

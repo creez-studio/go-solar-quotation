@@ -5,7 +5,7 @@
   & *, & { box-sizing: border-box } & * { margin: 0; padding: 0 }
   & h1, & h2, & h3, & h4, & .lead, & .time b, & .four b { font-family: Alexandria, "IBM Plex Sans Arabic", sans-serif }
   & .ar { font-family: "IBM Plex Sans Arabic", sans-serif } & h2.ar, & .ct .ar { font-family: Alexandria, sans-serif }
-  & .hd { display: flex; justify-content: space-between; align-items: center; gap: 8mm; font-size: 8.5pt; color: var(--m); & img { height: 9mm } & span { text-align: right } }
+  & .hd { display: flex; justify-content: space-between; align-items: center; gap: 8mm; font-size: 8.5pt; color: var(--m); & img { height: 9mm } & .ref { text-align: right; line-height: 1.4; & b { display: block; font-weight: 600; color: var(--k) } } }
   & .ttl { display: flex; justify-content: space-between; align-items: center; gap: 8mm; margin: 9mm 0 7mm; padding-bottom: 3.5mm; border-bottom: .8mm solid var(--y); & h2 { flex: 0 1 auto } }
   & h2 { font-size: 19pt; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; & small { font-size: 10pt; font-weight: 400; color: var(--m); letter-spacing: 0 } }
   & h2.ar { font-size: 15pt; font-weight: 500; color: var(--gt); letter-spacing: 0; text-align: right }
@@ -16,10 +16,10 @@
   & table { border-collapse: collapse; width: 100% } & th, & td { text-align: left; vertical-align: top }
   & .lead { font-size: 13pt; line-height: 1.45; font-weight: 500; max-width: 152mm; margin-bottom: 4mm } & .w { max-width: 152mm; font-size: 10pt; margin-bottom: 3mm }
 
-  &.cover { padding: 0; display: block } & .clogo { position: absolute; left: 16mm; top: 16mm; width: 88mm }
-  & .contact { position: absolute; right: 16mm; top: 15mm; width: 78mm; text-align: right; display: flex; flex-direction: column; font-size: 9.5pt; line-height: 1.45; & small { color: var(--gt); font-size: 9pt } }
+  &.cover { padding: 0; display: block } & .brand { position: absolute; left: calc(16mm / var(--z, 1)); top: calc(15mm / var(--z, 1)); width: 92mm; font-size: 9.5pt; line-height: 1.45; & img { width: 80mm; display: block; margin-bottom: 2.5mm } & p { display: flex; flex-wrap: wrap; gap: 0 2.5mm; align-items: baseline } & b { font-weight: 600 } & .ar { color: var(--gt) } }
+  & .contact { position: absolute; right: calc(16mm / var(--z, 1)); top: calc(15mm / var(--z, 1)); width: 78mm; text-wrap: balance; text-align: right; display: flex; flex-direction: column; font-size: 9.5pt; line-height: 1.45; & small { color: var(--gt); font-size: 9pt } }
   & .hero { position: absolute; left: -6mm; top: 43mm; width: 212mm }
-  & .ct { position: absolute; right: 16mm; bottom: 95mm; width: 88mm; text-align: right; & h1 { font-size: 36pt; line-height: 1.05; font-weight: 700; letter-spacing: -.025em; overflow-wrap: break-word } & .ar { font: 500 18pt/1.4 Alexandria; color: var(--gt); margin-bottom: 1mm } & .sb { margin-top: 4mm; font-size: 11pt } }
+  & .ct { position: absolute; right: calc(16mm / var(--z, 1)); bottom: calc(95mm / var(--z, 1)); width: 88mm; text-align: right; & h1 { font-size: 36pt; line-height: 1.05; font-weight: 700; letter-spacing: -.025em; overflow-wrap: break-word } & .ar { font: 500 18pt/1.4 Alexandria; color: var(--gt); margin-bottom: 1mm } & .sb { margin-top: 4mm; font-size: 11pt } }
   & .band { position: absolute; left: 0; right: 0; bottom: 0; height: 87mm; background: var(--k); color: #fff; padding: 12mm 16mm 0; & dl { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; gap: 4.5mm 14mm } & dt { color: var(--y); font-size: 8.8pt } & dd { font-size: 11.5pt; font-weight: 500; line-height: 1.4 } }
 
   & .ph { position: relative; width: 210mm; height: 70mm; margin: 7mm -16mm; overflow: hidden; & img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; display: block } & svg { position: absolute; right: 0; bottom: -.3mm; width: 210mm; height: 52mm } }

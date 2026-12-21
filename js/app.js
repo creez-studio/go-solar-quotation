@@ -17,7 +17,9 @@
   /* older quotations: find Arabic that was never filled in, or that still belongs to the starting text */
   const first = new Map(); (function walk(o) { if (!o || typeof o !== "object") return; if ("en" in o && "ar" in o) first.set(o.ar, o.en); else Object.values(o).forEach(walk); })(DEFAULT());
   const upgrade = o => { if (!o || typeof o !== "object") return o; if ("en" in o && "ar" in o) { if (o.p === undefined && !o.m) { if (o.en && (!o.ar || (first.has(o.ar) && first.get(o.ar) !== o.en))) o.p = "en"; else if (o.ar && !o.en) o.p = "ar"; } } else Object.values(o).forEach(upgrade); return o; };
-  async function load(k) { if (saveTimer) await persist(); id = k; D = clean(upgrade(await store("readonly", s => s.get(k))), DEFAULT()); localStorage.goSolarLast = k; await picker(); build(); await draw(); resume(D); }
+  /* quotations made before the company name was added: fill in the email and CR number if they were empty */
+  const company = d => { const c = d?.co; if (c && !c.name) { const n = DEFAULT().co; if (!c.mail || /yourdomain/.test(c.mail)) c.mail = n.mail; if (!c.cr || /XXX/.test(c.cr)) c.cr = n.cr; } return d; };
+  async function load(k) { if (saveTimer) await persist(); id = k; D = clean(upgrade(company(await store("readonly", s => s.get(k)))), DEFAULT()); localStorage.goSolarLast = k; await picker(); build(); await draw(); resume(D); }
   async function add(d) { if (saveTimer) await persist(); const k = uid(); await store("readwrite", s => s.put(d, k)); await load(k); }
   async function picker() { const p = $("#pick"); p.replaceChildren(...(await all()).map(([k, v]) => mk("option", { value: k, textContent: label(v), selected: k === id }))); }
   async function nextNo() { const y = new Date().getFullYear(), n = (await all()).map(([, v]) => +(v.q.no.match(/(\d+)$/)?.[1] || 0)); return `GS-${y}-${String(Math.max(0, ...n) + 1).padStart(3, "0")}`; }
@@ -77,10 +79,10 @@
   const AB = (a, b, tb = "area") => [["a", a, "text"], ["b", b, tb]], ab = { a: "", b: "" }, abc = { a: "", b: "", c: "" };
   const SECTIONS = [
     ["cover", "Customer and front page", () => [field("q.client", "Customer name", "T"), field("q.clientVat", "Customer VAT number", "text"), field("q.no", "Quotation number", "text"), field("q.date", "Date", "date"), field("q.valid", "Valid for (days)", "num"), field("q.head", "Main heading", "T"), field("q.sub", "System description", "area"), list("cover", "Front page details", AB("Label", "Value"), ab), field("img.cover", "Front page photo", "img")]],
+    ["co", "Company and bank details", () => [field("co.name", "Company name", "T"), field("co.cr", "CR number", "text"), field("co.phone", "Phone", "text"), field("co.phone2", "Second phone", "text"), field("co.mail", "Email", "text"), field("co.addr", "Address (front page)", "area"), field("co.city", "City", "T"), field("co.vat", "VAT number", "text"), field("co.bank", "Bank", "T"), field("co.acc", "Account name", "T"), field("co.iban", "IBAN", "text")]],
     ["price", "Price quotation", () => [list("price.items", "Items", [["d", "Description", "T"], ["q", "Quantity", "num", "s2"], ["p", "Price (SAR)", "num", "s2"], ["_", "Line total", "line"]], { d: T("", ""), q: 1, p: 0 }), field("price.discount", "Discount (SAR)", "num"), field("price.vat", "VAT (%)", "num"), mk("div", { className: "sum2" })]],
     ["bom", "Bill of materials", () => [list("bom.rows", "Materials", [["d", "Product", "T"], ["s", "Specification", "area"], ["q", "Quantity", "text"]], { d: T("", ""), s: "", q: "" })]],
     ["spec", "Technical specifications", () => [mk("p", { className: "hint", textContent: "Write one specification on each line, as Name: Value." }), list("spec.groups", "Equipment groups", [["a", "Heading", "text"], ["b", "Model", "text"], ["rows", "Specifications", "area"]], { a: "", b: "", rows: "" }), field("spec.note", "Note", "area")]],
-    ["co", "Company and bank details", () => [field("co.phone", "Phone", "text"), field("co.phone2", "Second phone", "text"), field("co.mail", "Email", "text"), field("co.city", "City", "T"), field("co.vat", "VAT number", "text"), field("co.cr", "CR number", "text"), field("co.bank", "Bank", "T"), field("co.acc", "Account name", "T"), field("co.iban", "IBAN", "text")]],
     ["why", "Why Go Solar", () => [field("why.lead", "Opening line", "area"), field("why.body", "Text", "area"), list("why.points", "Highlights", AB("Heading", "Text"), ab), field("img.why", "Photo", "img")]],
     ["over", "Project overview", () => [field("over.subj", "Subject", "area"), field("over.body", "Letter", "area"), list("over.steps", "Steps", AB("Heading", "Text"), ab), field("img.over", "Photo", "img")]],
     ["sched", "Schedule and customer form", () => [list("sched.stages", "Work stages", [["a", "Duration", "text"], ["b", "Stage", "text"], ["c", "Note", "text"]], abc), list("sched.glance", "System facts", AB("Label", "Value"), ab), list("sched.form", "Customer fields", AB("Label", "Value"), ab)]],
@@ -94,7 +96,7 @@
       const s = mk("summary", {}, name), d = mk("details", { open: open.has(k), "data-id": k }, s); let done = false;
       const fill = () => { if (done) return; done = true; if (D[k]?.title) d.append(field(k + ".title", "Page title", "T")); d.append(...body()); side(); };
       if (k in D.show) { const c = mk("input", { type: "checkbox", checked: D.show[k], onchange: () => { D.show[k] = c.checked; changed(); } }); const l = mk("label", { className: "sw", onclick: e => e.stopPropagation() }, c, "Show page"); s.append(l); }
-      d.ontoggle = () => { if (d.open) { fill(); if (d.dataset.q) delete d.dataset.q; else document.querySelector(`#pages [data-sec="${k === "co" ? "war" : k}"]`)?.scrollIntoView({ block: "start" }); } }; if (d.open) { d.dataset.q = 1; queueMicrotask(fill); } return d;
+      d.ontoggle = () => { if (d.open) { fill(); if (d.dataset.q) delete d.dataset.q; else document.querySelector(`#pages [data-sec="${k === "co" ? "cover" : k}"]`)?.scrollIntoView({ block: "start" }); } }; if (d.open) { d.dataset.q = 1; queueMicrotask(fill); } return d;
     }));
   }
 
@@ -107,7 +109,7 @@
   $("#ask").querySelectorAll("button").forEach(b => b.onclick = async () => { $("#ask").close(); if (b.value !== "yes") return; clearTimeout(saveTimer); saveTimer = null; clearTimeout(timer); await store("readwrite", s => s.delete(id)); const r = await all(); r.length ? load(r[0][0]) : add(DEFAULT()); });
   $("#save").onclick = () => { const a = mk("a", { href: URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: "application/json" })), download: fileName() + ".json" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   $("#open").onclick = () => $("#file").click();
-  $("#file").onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); if (!j?.q || !j?.price) throw 0; await add(clean(j, DEFAULT())); } catch { $("#saved").textContent = "That is not a Go Solar quotation file."; } e.target.value = ""; };
+  $("#file").onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); if (!j?.q || !j?.price) throw 0; await add(clean(company(j), DEFAULT())); } catch { $("#saved").textContent = "That is not a Go Solar quotation file."; } e.target.value = ""; };
   async function exportPdf() { clearTimeout(timer); await draw(); await Promise.all([...document.querySelectorAll("#pages img")].map(i => i.decode().catch(() => {}))); const t = document.title; document.title = fileName(); addEventListener("afterprint", () => document.title = t, { once: true }); print(); }
   $("#pdf").onclick = exportPdf;
   addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "p") { e.preventDefault(); exportPdf(); } });
